@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظم الجداول الذكي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.15);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Segoe UI', 'Tajawal', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 20px;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        /* الهيدر المحسن */
+        .header {
+            background: white;
+            color: var(--dark);
+            padding: 30px;
+            text-align: center;
+            border-bottom: 1.5px solid var(--border);
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 12px;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 400;
+        }
+
+        /* عناصر التحكم المحسنة */
+        .controls {
+            background: var(--light);
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        label {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1em;
+        }
+
+        input, select, button {
+            padding: 12px 18px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* أزرار محسنة */
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .button-secondary {
+            background: var(--success);
+        }
+
+        .button-secondary:hover {
+            background: #059669;
+        }
+
+        .button-danger {
+            background: var(--danger);
+        }
+
+        .button-danger:hover {
+            background: #dc2626;
+        }
+
+        .button-warning {
+            background: var(--warning);
+        }
+
+        .button-warning:hover {
+            background: #d97706;
+        }
+
+        .button-info {
+            background: var(--info);
+        }
+
+        .button-info:hover {
+            background: #0891b2;
+        }
+
+        /* علامات التبويب المحسنة */
+        .tabs-container {
+            background: var(--dark);
+            padding: 20px 30px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            border-color: var(--primary-dark);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        /* الجداول المحسنة */
+        .tables-container {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .table-wrapper {
+            background: white;
+            border-radius: var(--radius);
+            padding: 0;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: none;
+            overflow: hidden;
+        }
+
+        .table-wrapper.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .table-header {
+            background: var(--dark);
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .table-title {
+            flex: 1;
+            text-align: center;
+        }
+
+        .table-title-input {
+            background: transparent;
+            border: 1px dashed rgba(255, 255, 255, 0.5);
+            color: white;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: 600;
+            width: 250px;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+        }
+
+        .table-title-input:focus {
+            border-color: white;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 700px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+
+        th {
+            background: var(--dark);
+            color: white;
+            padding: 16px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 15px;
+            position: sticky;
+            top: 0;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        th.editable-header {
+            cursor: text;
+            border: 2px dashed transparent;
+            transition: var(--transition);
+        }
+
+        th.editable-header:hover {
+            border-color: rgba(255, 255, 255, 0.5);
+            background: var(--primary);
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+            transition: var(--transition);
+            background: white;
+        }
+
+        tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
+        tr:hover td {
+            background: #f1f5f9;
+        }
+
+        .editable {
+            cursor: text;
+            background: transparent;
+            border: 1px dashed transparent;
+            transition: var(--transition);
+            border-radius: 6px;
+        }
+
+        .editable:hover {
+            background: rgba(59, 130, 246, 0.05);
+            border-color: var(--primary);
+        }
+
+        .editable:focus {
+            outline: none;
+            background: white;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .row-number {
+            font-weight: 700;
+            background: #f1f5f9 !important;
+            cursor: text;
+            border: 1px dashed transparent;
+            color: var(--dark);
+            font-size: 15px;
+            border-radius: 6px;
+        }
+
+        .row-number:hover {
+            border-color: var(--primary);
+            background: #e2e8f0 !important;
+        }
+
+        /* قسم المهام المحسن */
+        .tasks-section {
+            background: var(--light);
+            padding: 30px;
+            margin: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .tasks-header h3 {
+            color: var(--dark);
+            font-size: 1.3em;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .task-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .tasks-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .task-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task-card.completed {
+            border-left-color: var(--success);
+            background: #f0fff4;
+        }
+
+        .task-card.urgent {
+            border-left-color: var(--danger);
+            background: #fef2f2;
+        }
+
+        .task-card h4 {
+            color: var(--dark);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1em;
+        }
+
+        .task-card p {
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            font-size: 13px;
+            color: var(--gray);
+        }
+
+        .task-time {
+            background: var(--primary);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .task-time:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .task-time::after {
+            content: '✏️';
+            background: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            margin-right: 4px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .custom-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .custom-checkbox.checked {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .custom-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        /* الفوتر المحسن */
+        .footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* المؤشرات والنوافذ المنبثقة */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(400px);
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .notification.hide {
+            opacity: 0;
+            transform: translateX(400px);
+        }
+
+        .notification-success {
+            background: var(--success);
+        }
+
+        .notification-error {
+            background: var(--danger);
+        }
+
+        .notification-warning {
+            background: var(--warning);
+        }
+
+        .notification-info {
+            background: var(--info);
+        }
+
+        /* نافذة اختيار الوقت */
+        .time-picker-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .time-picker-modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .time-picker-content {
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .time-picker-header {
+            margin-bottom: 20px;
+        }
+
+        .time-picker-header h3 {
+            color: var(--dark);
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .time-inputs {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .time-input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .time-input-group label {
+            font-size: 14px;
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        .time-input {
+            width: 80px;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .time-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .date-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            font-size: 16px;
+            margin: 15px 0;
+        }
+
+        .time-picker-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        /* التحكم بالبيانات */
+        .data-controls {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        /* الأنيميشن */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* التجاوب */
+        @media (max-width: 1200px) {
+            .container {
+                margin: 10px;
+                max-width: calc(100% - 20px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+            
+            .control-group {
+                justify-content: space-between;
+            }
+            
+            .data-controls {
+                margin-left: 0;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .tasks-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs-container {
+                justify-content: center;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .header p {
+                font-size: 1em;
+            }
+
+            .task-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .time-inputs {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .table-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .table-title-input {
+                width: 100%;
+            }
+        }
+
+        /* شريط التمرير المخصص */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <!-- Notifications -->
+    <div class="notification notification-success" id="saveNotification">
+        <i class="fas fa-check-circle"></i>
+        تم الحفظ تلقائياً
+    </div>
+
+    <div class="notification notification-error" id="errorNotification">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="errorMessage"></span>
+    </div>
+
+    <!-- Time Picker Modal -->
+    <div class="time-picker-modal" id="timePickerModal">
+        <div class="time-picker-content">
+            <div class="time-picker-header">
+                <h3><i class="fas fa-clock"></i> تعديل وقت المهمة</h3>
+                <p>اختر التاريخ والوقت المناسب للمهمة</p>
+            </div>
+            
+            <input type="date" class="date-input" id="taskDate">
+            
+            <div class="time-inputs">
+                <div class="time-input-group">
+                    <label>الساعة</label>
+                    <input type="number" class="time-input" id="taskHour" min="0" max="23" value="12">
+                </div>
+                <div class="time-input-group">
+                    <label>الدقائق</label>
+                    <input type="number" class="time-input" id="taskMinute" min="0" max="59" value="0">
+                </div>
+            </div>
+            
+            <div class="time-picker-actions">
+                <button onclick="closeTimePicker()" class="button-danger">
+                    <i class="fas fa-times"></i> إلغاء
+                </button>
+                <button onclick="saveTaskTime()" class="button-secondary">
+                    <i class="fas fa-check"></i> حفظ الوقت
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- الصفحة الرئيسية -->
+    <div class="container" id="mainContainer">
+        <div class="header">
+            <h1><i class="fas fa-table"></i> منظم الجداول الذكي</h1>
+            <p>أداة متكاملة لتنظيم الجداول والمهام بذكاء وكفاءة</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="rows"><i class="fas fa-list"></i> عدد الصفوف:</label>
+                <input type="number" id="rows" value="6" min="1" max="50">
+            </div>
+            
+            <div class="control-group">
+                <label for="columns"><i class="fas fa-columns"></i> عدد الأعمدة:</label>
+                <input type="number" id="columns" value="6" min="1" max="20">
+            </div>
+            
+            <button onclick="updateTable()">
+                <i class="fas fa-sync-alt"></i> تحديث الجدول
+            </button>
+            <button onclick="createNewTable()" class="button-secondary">
+                <i class="fas fa-plus"></i> إنشاء جدول جديد
+            </button>
+            <button onclick="clearTable()" class="button-warning">
+                <i class="fas fa-eraser"></i> مسح المحتوى
+            </button>
+            <button onclick="addSampleData()" class="button-info">
+                <i class="fas fa-database"></i> إضافة بيانات مثال
+            </button>
+            
+            <div class="data-controls">
+                <button onclick="exportData()" class="button-success">
+                    <i class="fas fa-download"></i> تصدير البيانات
+                </button>
+                <button onclick="importData()" class="button-success">
+                    <i class="fas fa-upload"></i> استيراد البيانات
+                </button>
+            </div>
+        </div>
+
+        <div class="tabs-container" id="tabsContainer">
+            <!-- علامات التبويب للجداول ستظهر هنا -->
+        </div>
+
+        <div class="tables-container" id="tablesContainer">
+            <!-- الجداول سيتم إضافتها هنا ديناميكياً -->
+        </div>
+
+        <div class="tasks-section">
+            <div class="tasks-header">
+                <h3><i class="fas fa-tasks"></i> المهام</h3>
+                <div class="task-controls">
+                    <button onclick="addTask()" class="button-warning">
+                        <i class="fas fa-plus-circle"></i> إضافة مهمة جديدة
+                    </button>
+                </div>
+            </div>
+            
+            <div class="tasks-container" id="tasksContainer">
+                <!-- المهام ستظهر هنا -->
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><i class="fas fa-code"></i> تم التطوير باستخدام HTML, CSS, JavaScript</p>
+        </div>
+    </div>
+
+    <script>
+        // ========== المتغيرات العامة ==========
+        let tableCounter = 1;
+        let taskCounter = 1;
+        let saveTimeout = null;
+        let currentEditingTask = null;
+
+        // ========== تهيئة الصفحة ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            
+            // إنشاء جدول افتراضي إذا لم تكن هناك جداول
+            const tablesContainer = document.getElementById('tablesContainer');
+            if (tablesContainer.children.length === 0) {
+                createNewTable();
+            }
+
+            // تعيين التاريخ الافتراضي في منتقي الوقت
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('taskDate').value = tomorrow.toISOString().split('T')[0];
+        });
+
+        // ========== نظام الإشعارات ==========
+        function showNotification(type, message) {
+            const notification = document.getElementById(`${type}Notification`);
+            if (type === 'error') {
+                document.getElementById('errorMessage').textContent = message;
+            }
+            
+            notification.classList.remove('hide');
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                notification.classList.add('hide');
+            }, 3000);
+        }
+
+        // ========== نظام منتقي الوقت ==========
+        function openTimePicker(taskElement) {
+            currentEditingTask = taskElement;
+            const currentTime = taskElement.querySelector('.task-time').getAttribute('data-time');
+            const date = new Date(currentTime);
+            
+            document.getElementById('taskDate').value = date.toISOString().split('T')[0];
+            document.getElementById('taskHour').value = date.getHours();
+            document.getElementById('taskMinute').value = date.getMinutes();
+            
+            document.getElementById('timePickerModal').classList.add('show');
+        }
+
+        function closeTimePicker() {
+            document.getElementById('timePickerModal').classList.remove('show');
+            currentEditingTask = null;
+        }
+
+        function saveTaskTime() {
+            if (!currentEditingTask) return;
+            
+            const date = document.getElementById('taskDate').value;
+            const hour = parseInt(document.getElementById('taskHour').value);
+            const minute = parseInt(document.getElementById('taskMinute').value);
+            
+            const newDate = new Date(date);
+            newDate.setHours(hour, minute, 0, 0);
+            
+            const timeElement = currentEditingTask.querySelector('.task-time');
+            timeElement.setAttribute('data-time', newDate.toISOString());
+            timeElement.textContent = formatTime(newDate);
+            
+            closeTimePicker();
+            scheduleSave();
+            showNotification('save', 'تم تحديث وقت المهمة بنجاح');
+        }
+
+        // ========== نظام الجداول والمهام ==========
+        function formatTime(date) {
+            return date.toLocaleString('ar-EG', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function saveData() {
+            try {
+                const data = {
+                    tables: [],
+                    tasks: [],
+                    tableCounter: tableCounter,
+                    taskCounter: taskCounter,
+                    tableNames: {}
+                };
+
+                const tableWrappers = document.querySelectorAll('.table-wrapper');
+                tableWrappers.forEach(wrapper => {
+                    const table = wrapper.querySelector('table');
+                    const tableId = table.id;
+                    const tableName = wrapper.querySelector('.table-title-input').value;
+                    
+                    data.tableNames[tableId] = tableName;
+
+                    const tableData = {
+                        id: tableId,
+                        rows: [],
+                        headers: []
+                    };
+
+                    const headers = table.querySelectorAll('th.editable-header');
+                    headers.forEach(header => {
+                        tableData.headers.push(header.textContent);
+                    });
+
+                    const rows = table.querySelectorAll('tbody tr');
+                    rows.forEach(row => {
+                        const rowData = {
+                            number: row.querySelector('.row-number').textContent,
+                            cells: []
+                        };
+
+                        const cells = row.querySelectorAll('td.editable');
+                        cells.forEach(cell => {
+                            rowData.cells.push(cell.textContent);
+                        });
+
+                        tableData.rows.push(rowData);
+                    });
+
+                    data.tables.push(tableData);
+                });
+
+                const taskCards = document.querySelectorAll('.task-card');
+                taskCards.forEach(card => {
+                    const title = card.querySelector('h4').textContent;
+                    const description = card.querySelector('p').textContent;
+                    const completed = card.classList.contains('completed');
+                    const timeElement = card.querySelector('.task-time');
+                    const alarmTime = timeElement?.getAttribute('data-time');
+                    
+                    data.tasks.push({ 
+                        title, 
+                        description, 
+                        completed,
+                        alarmTime 
+                    });
+                });
+
+                localStorage.setItem('tableData', JSON.stringify(data));
+                showNotification('save', 'تم الحفظ تلقائياً');
+            } catch (error) {
+                showNotification('error', 'خطأ في حفظ البيانات: ' + error.message);
+            }
+        }
+
+        function loadData() {
+            try {
+                const savedData = localStorage.getItem('tableData');
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    
+                    tableCounter = data.tableCounter || 1;
+                    taskCounter = data.taskCounter || 1;
+
+                    if (data.tables && data.tables.length > 0) {
+                        data.tables.forEach(tableData => {
+                            createTableFromData(tableData, data.tableNames);
+                        });
+                        const firstTable = document.querySelector('.table-wrapper');
+                        if (firstTable) {
+                            firstTable.classList.add('active');
+                            const firstTab = document.querySelector('.tab');
+                            if (firstTab) firstTab.classList.add('active');
+                        }
+                    }
+
+                    if (data.tasks && data.tasks.length > 0) {
+                        data.tasks.forEach(taskData => {
+                            createTaskFromData(taskData);
+                        });
+                    }
+                }
+            } catch (error) {
+                showNotification('error', 'خطأ في تحميل البيانات: ' + error.message);
+            }
+        }
+
+        function createTableFromData(tableData, tableNames) {
+            try {
+                const tablesContainer = document.getElementById('tablesContainer');
+                const tableName = tableNames?.[tableData.id] || tableData.id.replace('table', 'الجدول ');
+
+                const tableWrapper = document.createElement('div');
+                tableWrapper.className = 'table-wrapper';
+                tableWrapper.id = `wrapper-${tableData.id}`;
+                tableWrapper.innerHTML = `
+                    <div class="table-header">
+                        <button onclick="removeTable(this)" class="button-danger">
+                            <i class="fas fa-trash"></i> حذف الجدول
+                        </button>
+                        <div class="table-title">
+                            <input type="text" class="table-title-input" value="${tableName}" onchange="updateTableName('${tableData.id}', this.value)">
+                        </div>
+                        <div style="width: 100px;"></div>
+                    </div>
+                    <div class="table-container">
+                        <table id="${tableData.id}"></table>
+                    </div>
+                `;
+
+                tablesContainer.appendChild(tableWrapper);
+                populateTable(tableData);
+                createTab(tableData.id, tableName);
+            } catch (error) {
+                showNotification('error', 'خطأ في إنشاء الجدول: ' + error.message);
+            }
+        }
+
+        function createTab(tableId, tableName) {
+            const tabsContainer = document.getElementById('tabsContainer');
+            const tab = document.createElement('div');
+            tab.className = 'tab';
+            tab.innerHTML = `<i class="fas fa-table"></i> ${tableName}`;
+            tab.setAttribute('data-table', tableId);
+            tab.onclick = function() {
+                switchTable(tableId);
+            };
+            tabsContainer.appendChild(tab);
+        }
+
+        function switchTable(tableId) {
+            document.querySelectorAll('.table-wrapper').forEach(wrapper => {
+                wrapper.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(`wrapper-${tableId}`).classList.add('active');
+            document.querySelector(`.tab[data-table="${tableId}"]`).classList.add('active');
+        }
+
+        function updateTableName(tableId, newName) {
+            const tab = document.querySelector(`.tab[data-table="${tableId}"]`);
+            if (tab) {
+                tab.innerHTML = `<i class="fas fa-table"></i> ${newName}`;
+            }
+            scheduleSave();
+        }
+
+        function populateTable(tableData) {
+            try {
+                const table = document.getElementById(tableData.id);
+                table.innerHTML = '';
+
+                let thead = document.createElement('thead');
+                let headerRow = document.createElement('tr');
+                
+                let cornerTh = document.createElement('th');
+                cornerTh.className = 'editable-header';
+                cornerTh.setAttribute('contenteditable', 'true');
+                cornerTh.textContent = tableData.headers[0] || '#';
+                headerRow.appendChild(cornerTh);
+                
+                for (let i = 1; i < tableData.headers.length; i++) {
+                    let th = document.createElement('th');
+                    th.className = 'editable-header';
+                    th.setAttribute('contenteditable', 'true');
+                    th.textContent = tableData.headers[i] || `العمود ${i}`;
+                    headerRow.appendChild(th);
+                }
+                
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+
+                let tbody = document.createElement('tbody');
+                
+                tableData.rows.forEach((rowData, index) => {
+                    let row = document.createElement('tr');
+                    
+                    let td = document.createElement('td');
+                    td.className = 'row-number';
+                    td.setAttribute('contenteditable', 'true');
+                    td.textContent = rowData.number || (index + 1);
+                    row.appendChild(td);
+                    
+                    rowData.cells.forEach(cellContent => {
+                        td = document.createElement('td');
+                        td.className = 'editable';
+                        td.setAttribute('contenteditable', 'true');
+                        td.textContent = cellContent;
+                        row.appendChild(td);
+                    });
+                    
+                    tbody.appendChild(row);
+                });
+                
+                table.appendChild(tbody);
+                makeAllEditable(tableData.id);
+            } catch (error) {
+                showNotification('error', 'خطأ في تعبئة الجدول: ' + error.message);
+            }
+        }
+
+        function createTaskFromData(taskData) {
+            const tasksContainer = document.getElementById('tasksContainer');
+            
+            const taskCard = document.createElement('div');
+            taskCard.className = 'task-card';
+            if (taskData.completed) {
+                taskCard.classList.add('completed');
+            }
+            
+            const alarmTime = taskData.alarmTime || new Date(Date.now() + 3600000).toISOString();
+            
+            taskCard.innerHTML = `
+                <div class="checkbox-container">
+                    <div class="custom-checkbox ${taskData.completed ? 'checked' : ''}" onclick="toggleTaskCompletion(this)"></div>
+                    <h4 contenteditable="true"><i class="fas fa-tasks"></i> ${taskData.title}</h4>
+                </div>
+                <p contenteditable="true">${taskData.description}</p>
+                <div class="task-meta">
+                    <div class="task-time" data-time="${alarmTime}" onclick="openTimePicker(this.parentElement.parentElement)">
+                        ${formatTime(new Date(alarmTime))}
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <button onclick="removeTask(this)" class="button-danger">
+                        <i class="fas fa-trash"></i> حذف المهمة
+                    </button>
+                </div>
+            `;
+            
+            tasksContainer.appendChild(taskCard);
+        }
+
+        function createNewTable() {
+            try {
+                const tablesContainer = document.getElementById('tablesContainer');
+                const rows = parseInt(document.getElementById('rows').value) || 6;
+                const cols = parseInt(document.getElementById('columns').value) || 6;
+
+                if (rows <= 0 || cols <= 0) {
+                    showNotification('error', 'يرجى إدخال أرقام صحيحة موجبة للصفوف والأعمدة');
+                    return;
+                }
+
+                const tableId = `table${tableCounter}`;
+                const tableName = `جدول جديد`;
+
+                const tableWrapper = document.createElement('div');
+                tableWrapper.className = 'table-wrapper';
+                tableWrapper.id = `wrapper-${tableId}`;
+                tableWrapper.innerHTML = `
+                    <div class="table-header">
+                        <button onclick="removeTable(this)" class="button-danger">
+                            <i class="fas fa-trash"></i> حذف الجدول
+                        </button>
+                        <div class="table-title">
+                            <input type="text" class="table-title-input" value="${tableName}" onchange="updateTableName('${tableId}', this.value)">
+                        </div>
+                        <div style="width: 100px;"></div>
+                    </div>
+                    <div class="table-container">
+                        <table id="${tableId}"></table>
+                    </div>
+                `;
+
+                tablesContainer.appendChild(tableWrapper);
+                createTable(tableId, rows, cols);
+                makeAllEditable(tableId);
+                createTab(tableId, tableName);
+                switchTable(tableId);
+                tableCounter++;
+                scheduleSave();
+                showNotification('save', 'تم إنشاء الجدول بنجاح');
+            } catch (error) {
+                showNotification('error', 'خطأ في إنشاء الجدول: ' + error.message);
+            }
+        }
+
+        function createTable(tableId, rows, cols) {
+            try {
+                const table = document.getElementById(tableId);
+                table.innerHTML = '';
+
+                let thead = document.createElement('thead');
+                let headerRow = document.createElement('tr');
+                
+                let cornerTh = document.createElement('th');
+                cornerTh.className = 'editable-header';
+                cornerTh.setAttribute('contenteditable', 'true');
+                cornerTh.textContent = '#';
+                headerRow.appendChild(cornerTh);
+                
+                for (let i = 1; i <= cols; i++) {
+                    let th = document.createElement('th');
+                    th.className = 'editable-header';
+                    th.setAttribute('contenteditable', 'true');
+                    th.textContent = `العمود ${i}`;
+                    headerRow.appendChild(th);
+                }
+                
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+
+                let tbody = document.createElement('tbody');
+                
+                for (let i = 1; i <= rows; i++) {
+                    let row = document.createElement('tr');
+                    
+                    let td = document.createElement('td');
+                    td.className = 'row-number';
+                    td.setAttribute('contenteditable', 'true');
+                    td.textContent = i;
+                    row.appendChild(td);
+                    
+                    for (let j = 1; j <= cols; j++) {
+                        td = document.createElement('td');
+                        td.className = 'editable';
+                        td.setAttribute('contenteditable', 'true');
+                        row.appendChild(td);
+                    }
+                    
+                    tbody.appendChild(row);
+                }
+                
+                table.appendChild(tbody);
+            } catch (error) {
+                showNotification('error', 'خطأ في إنشاء الجدول: ' + error.message);
+            }
+        }
+
+        function toggleTaskCompletion(checkbox) {
+            const taskCard = checkbox.closest('.task-card');
+            const isCompleted = taskCard.classList.contains('completed');
+            
+            if (isCompleted) {
+                taskCard.classList.remove('completed');
+                checkbox.classList.remove('checked');
+            } else {
+                taskCard.classList.add('completed');
+                checkbox.classList.add('checked');
+            }
+            scheduleSave();
+        }
+
+        function makeAllEditable(tableId) {
+            const table = document.getElementById(tableId);
+            const editableElements = table.querySelectorAll('.editable, .editable-header, .row-number');
+            editableElements.forEach(element => {
+                element.addEventListener('input', function() {
+                    scheduleSave();
+                });
+            });
+        }
+
+        function scheduleSave() {
+            if (saveTimeout) {
+                clearTimeout(saveTimeout);
+            }
+            saveTimeout = setTimeout(saveData, 1000);
+        }
+
+        function updateTable() {
+            try {
+                const rows = parseInt(document.getElementById('rows').value) || 6;
+                const cols = parseInt(document.getElementById('columns').value) || 6;
+                
+                if (rows <= 0 || cols <= 0) {
+                    showNotification('error', 'يرجى إدخال أرقام صحيحة موجبة للصفوف والأعمدة');
+                    return;
+                }
+
+                const activeTable = document.querySelector('.table-wrapper.active');
+                if (activeTable) {
+                    const tableId = activeTable.querySelector('table').id;
+                    createTable(tableId, rows, cols);
+                    makeAllEditable(tableId);
+                    scheduleSave();
+                    showNotification('save', 'تم تحديث الجدول بنجاح');
+                } else {
+                    showNotification('error', 'لا يوجد جدول نشط لتحديثه');
+                }
+            } catch (error) {
+                showNotification('error', 'خطأ في تحديث الجدول: ' + error.message);
+            }
+        }
+
+        function removeTable(button) {
+            try {
+                const tableWrapper = button.closest('.table-wrapper');
+                const tableId = tableWrapper.querySelector('table').id;
+                const tab = document.querySelector(`.tab[data-table="${tableId}"]`);
+                if (tab) tab.remove();
+                tableWrapper.remove();
+                const remainingTables = document.querySelectorAll('.table-wrapper');
+                if (remainingTables.length > 0) {
+                    const firstTableId = remainingTables[0].querySelector('table').id;
+                    switchTable(firstTableId);
+                }
+                scheduleSave();
+                showNotification('save', 'تم حذف الجدول بنجاح');
+            } catch (error) {
+                showNotification('error', 'خطأ في حذف الجدول: ' + error.message);
+            }
+        }
+
+        function clearTable() {
+            try {
+                const activeTable = document.querySelector('.table-wrapper.active');
+                if (activeTable) {
+                    const cells = activeTable.querySelectorAll('.editable');
+                    cells.forEach(cell => {
+                        cell.textContent = '';
+                    });
+                    scheduleSave();
+                    showNotification('save', 'تم مسح محتوى الجدول بنجاح');
+                } else {
+                    showNotification('error', 'لا يوجد جدول نشط لمسح محتواه');
+                }
+            } catch (error) {
+                showNotification('error', 'خطأ في مسح الجدول: ' + error.message);
+            }
+        }
+
+        function addSampleData() {
+            try {
+                const samples = [
+                    'بيانات ١', 'بيانات ٢', 'بيانات ٣', 'بيانات ٤',
+                    'مثال ١', 'مثال ٢', 'مثال ٣', 'مثال ٤',
+                    'نص ١', 'نص ٢', 'نص ٣', 'نص ٤',
+                    'قيمة ١', 'قيمة ٢', 'قيمة ٣', 'قيمة ٤'
+                ];
+                
+                const activeTable = document.querySelector('.table-wrapper.active');
+                if (activeTable) {
+                    const cells = activeTable.querySelectorAll('.editable');
+                    cells.forEach(cell => {
+                        const randomSample = samples[Math.floor(Math.random() * samples.length)];
+                        cell.textContent = randomSample;
+                    });
+                    scheduleSave();
+                    showNotification('save', 'تم إضافة بيانات المثال بنجاح');
+                } else {
+                    showNotification('error', 'لا يوجد جدول نشط لإضافة بيانات المثال');
+                }
+            } catch (error) {
+                showNotification('error', 'خطأ في إضافة بيانات المثال: ' + error.message);
+            }
+        }
+
+        function addTask() {
+            try {
+                const tasksContainer = document.getElementById('tasksContainer');
+                const taskTitle = `مهمة جديدة`;
+                const taskDescription = `وصف المهمة الجديدة`;
+                const alarmTime = new Date(Date.now() + 3600000);
+                
+                const taskCard = document.createElement('div');
+                taskCard.className = 'task-card';
+                taskCard.innerHTML = `
+                    <div class="checkbox-container">
+                        <div class="custom-checkbox" onclick="toggleTaskCompletion(this)"></div>
+                        <h4 contenteditable="true"><i class="fas fa-tasks"></i> ${taskTitle}</h4>
+                    </div>
+                    <p contenteditable="true">${taskDescription}</p>
+                    <div class="task-meta">
+                        <div class="task-time" data-time="${alarmTime.toISOString()}" onclick="openTimePicker(this.parentElement.parentElement)">
+                            ${formatTime(alarmTime)}
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <button onclick="removeTask(this)" class="button-danger">
+                            <i class="fas fa-trash"></i> حذف المهمة
+                        </button>
+                    </div>
+                `;
+                
+                tasksContainer.appendChild(taskCard);
+                taskCounter++;
+                scheduleSave();
+                showNotification('save', 'تم إضافة المهمة بنجاح');
+            } catch (error) {
+                showNotification('error', 'خطأ في إضافة المهمة: ' + error.message);
+            }
+        }
+
+        function removeTask(button) {
+            try {
+                const taskCard = button.closest('.task-card');
+                taskCard.remove();
+                scheduleSave();
+                showNotification('save', 'تم حذف المهمة بنجاح');
+            } catch (error) {
+                showNotification('error', 'خطأ في حذف المهمة: ' + error.message);
+            }
+        }
+
+        function exportData() {
+            try {
+                saveData();
+                const data = localStorage.getItem('tableData');
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'table-data.json';
+                a.click();
+                URL.revokeObjectURL(url);
+                showNotification('save', 'تم تصدير البيانات بنجاح');
+            } catch (error) {
+                showNotification('error', 'خطأ في تصدير البيانات: ' + error.message);
+            }
+        }
+
+        function importData() {
+            try {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                input.onchange = e => {
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    reader.onload = event => {
+                        try {
+                            const data = JSON.parse(event.target.result);
+                            localStorage.setItem('tableData', JSON.stringify(data));
+                            location.reload();
+                            showNotification('save', 'تم استيراد البيانات بنجاح');
+                        } catch (error) {
+                            showNotification('error', 'خطأ في تحميل الملف: ' + error.message);
+                        }
+                    };
+                    reader.readAsText(file);
+                };
+                input.click();
+            } catch (error) {
+                showNotification('error', 'خطأ في استيراد البيانات: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
